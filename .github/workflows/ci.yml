@@ -1,0 +1,185 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  # ── Lint ────────────────────────────────────────────────────────────────────
+  lint:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install lint tools
+        run: uv pip install ruff mypy pydantic pydantic-settings fastapi types-aiofiles --system
+
+      - name: ruff check
+        run: ruff check .
+
+      - name: ruff format check
+        run: ruff format --check .
+
+      - name: mypy (core modules)
+        run: mypy --config-file pyproject.toml main.py config.py server.py
+        continue-on-error: true  # advisory until stubs are complete
+
+  # ── Security audit ──────────────────────────────────────────────────────────
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install security tools
+        run: pip install pip-audit detect-secrets cyclonedx-bom
+
+      - name: pip-audit (dependency vulnerability scan)
+        run: pip-audit --requirement requirements-dev.txt || true
+        continue-on-error: true  # advisory — do not block PR for new CVEs without triage
+
+      - name: detect-secrets (new secret detection)
+        run: |
+          detect-secrets scan \
+            --exclude-files '\.env\.example|tests/fixtures' \
+            > .secrets.candidate.json
+          # Fail if there are new secrets not in baseline
+          if [ -f .secrets.baseline ]; then
+            detect-secrets audit --diff .secrets.baseline .secrets.candidate.json && echo "No new secrets detected" || (echo "NEW SECRETS DETECTED" && exit 1)
+          else
+            echo "No baseline file found — skipping diff check"
+          fi
+        continue-on-error: true
+
+      - name: Generate SBOM (CycloneDX)
+        run: |
+          pip install -e ".[dev]" --quiet 2>/dev/null || true
+          cyclonedx-py environment --output-format json --output-file sbom.json || true
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom
+          path: sbom.json
+          retention-days: 90
+
+  # ── Tests ───────────────────────────────────────────────────────────────────
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: windows-latest
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install project dependencies
+        run: uv pip install -e ".[perf,charts,ast,graph,search,dev]" --system
+
+      - name: Run tests with coverage
+        run: pytest --cov=. --cov-report=xml --cov-report=term-missing --cov-fail-under=70 -x -q
+        env:
+          MS_MCP_AUTH_DISABLED: "true"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-py${{ matrix.python-version }}
+          path: coverage.xml
+          retention-days: 30
+
+      - name: Upload coverage to Codecov
+        if: matrix.python-version == '3.11'
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml
+          fail_ci_if_error: false
+
+  # ── Property tests ──────────────────────────────────────────────────────────
+  property-tests:
+    name: Property-Based Tests (Hypothesis)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install project + hypothesis
+        run: uv pip install -e ".[dev]" hypothesis --system
+
+      - name: Run property tests
+        run: pytest tests/property/ -v --tb=short
+        continue-on-error: true  # advisory until full property test suite is stable
+
+  # ── Benchmarks (main branch only) ───────────────────────────────────────────
+  benchmark:
+    name: RAG Quality Benchmarks
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install project
+        run: uv pip install -e ".[dev,search]" --system
+
+      - name: Run RAG quality benchmarks
+        run: pytest tests/benchmarks/ -v --tb=short -m benchmark
+        continue-on-error: true
+
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: .benchmark-results/
+          retention-days: 30

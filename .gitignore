@@ -1,0 +1,84 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.whl
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# Secrets / local config
+.env.local
+*.env
+!.env.example
+.claude/settings.local.json
+.mcp.json
+.mcpignore
+*.local.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Generated Word documents
+outputs/
+temp/
+tmp/
+*.docx
+*.pptx
+*.xlsx
+
+# Cache (SQLite workspace cache)
+.cache/
+cache/*.db
+cache/*.sqlite
+cache/*.sqlite3
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.vs/
+*~
+*.swp
+*.swo
+
+# uv / pip lock artifacts
+uv.lock
+pip-wheel-metadata/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+poetry.lock
+Pipfile.lock
+
+# Misc project outputs
+coverage.xml
+node_modules/
+setup.bat
+winget/

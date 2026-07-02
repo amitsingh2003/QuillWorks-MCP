@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ms-office-automation": {
+      "command": "uvx",
+      "args": ["ms-office-automation-mcp"],
+      "env": {
+        "LOG_LEVEL": "INFO"
+      }
+    }
+  }
+}

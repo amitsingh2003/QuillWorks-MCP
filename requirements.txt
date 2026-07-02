@@ -1,0 +1,115 @@
+# MCP SDK (official)
+mcp>=1.0.0
+
+# FastAPI HTTP interface
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+
+# pywin32 – COM automation for Microsoft Word
+pywin32>=306
+
+# Configuration
+pydantic>=2.7.0
+pydantic-settings>=2.2.0
+python-dotenv>=1.0.1
+
+# Utilities
+aiofiles>=23.2.1
+
+# Chart generation (offline, no API key required)
+matplotlib>=3.8.0
+numpy>=1.26.0
+
+# PDF rasterization — render → inspect verification loop (offline, no API key)
+pymupdf>=1.24.0
+
+# Cross-platform "lite" renderers (Office/COM-free, bundled binaries)
+typst>=0.11.0           # Typst compiler for create_pdf_document
+pypandoc-binary>=1.13   # bundled Pandoc — Quarto fallback for create_quarto_*
+
+# ── Tree-sitter AST engine (local code parsing, zero network) ────────────────
+tree-sitter>=0.25.0
+tree-sitter-python>=0.25.0
+tree-sitter-javascript>=0.25.0
+tree-sitter-typescript>=0.23.0
+tree-sitter-c-sharp>=0.23.0
+tree-sitter-java>=0.23.0
+tree-sitter-go>=0.25.0
+tree-sitter-rust>=0.24.0
+# Universal grammar bundle (covers 165+ languages: C++, Ruby, Kotlin, Swift,
+# PHP, Scala, Lua, Dart, Elixir, etc.) — used as Tier 2 fallback when no
+# dedicated tree-sitter-<lang> package is installed.
+tree-sitter-language-pack>=1.8.0
+
+# ── GraphRAG + Living Memory (local graph + file watching) ───────────────────
+networkx>=3.2
+watchdog>=4.0.0
+gitpython>=3.1.40
+
+# ── Optional: semantic search (dense RAG backend) ────────────────────────────
+# FastEmbed – ONNX-based, 5x lighter than sentence-transformers (recommended):
+# pip install fastembed>=0.3.0
+#
+# sentence-transformers – PyTorch-based alternative (fallback):
+# pip install sentence-transformers>=2.2.0
+#
+# Both are optional. If neither is installed, TF-IDF is used automatically.
+
+# ── Optional: persistent vector store ────────────────────────────────────────
+# LanceDB – Arrow/Lance-based embedding store (replaces per-file pickle cache):
+lancedb>=0.20.0
+
+# LMDB – memory-mapped KV store for startup cache (ACID, no file-lock races):
+lmdb>=1.4.0
+
+# FAISS – local ANN vector search (replaces Qdrant, no external server):
+faiss-cpu>=1.7.0
+
+# DuckDB – columnar analytics database (replaces SQLite workspace cache):
+duckdb>=1.0.0
+
+# ── Optional: Jinja2-in-Word template rendering ──────────────────────────────
+# docxtpl – Jinja2 template engine for .docx files (enables branded templates):
+# pip install docxtpl>=0.16.0
+#
+# When installed, templates containing {{title}}, {% for section in sections %}
+# etc. are rendered via docxtpl instead of the standard python-docx pipeline.
+
+# Tantivy – Rust-based BM25 full-text search (replaces SQLite FTS5):
+tantivy>=0.22.0
+
+# ── Advanced AI techniques (all zero pip-install — descriptions below) ────────
+#
+# BGE-M3 multilingual embeddings (high-quality, 570 MB, opt-in):
+#   pip install fastembed>=0.3.0   ← already listed above
+#   Usage: set env var EMBEDDING_MODEL=bge-m3 before starting the server
+#
+# HyDE (Hypothetical Document Embeddings):
+#   No install needed. Implemented in cache/rag_engine.py.
+#   Uses hybrid_query() directly for retrieval.
+#
+# RAPTOR (hierarchical RAG tree):
+#   No install needed. Pure Python, implemented in cache/raptor.py.
+#   Tree is built in the background after each workspace index.
+#
+# RECOMP (extractive context compression at sentence level):
+#   No install needed. Pure Python, implemented in cache/context_compression.py.
+#   Call: recomp_extract(chunks, query, char_budget=8000)
+#
+# Reflexion (rule-based verbal reinforcement for quality retry loop):
+#   No install needed. Activates on attempt 2 of quality gate.
+#
+# Zep-style session memory (long-term preference + fact storage):
+#   No install needed. SQLite (stdlib). DB at ~/.ms-word-mcp/zep_memory.db
+#   Call: get_zep_memory().get_facts_as_context(workspace_path)
+#
+# RAGAS evaluation harness:
+#   No install needed for offline evaluation. See tests/test_rag_eval.py.
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+
+# ── Linting & type checking ───────────────────────────────────────────────────
+ruff>=0.4.0
+mypy>=1.10.0

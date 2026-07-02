@@ -157,6 +157,14 @@ Beyond native shapes, high-impact slides are composed in **HTML/CSS and rendered
 
 These run in parallel and are bounded by a hard timeout; if Chromium is unavailable, slides fall back to native shapes automatically. Text-heavy slides, tables, and Mermaid diagrams stay **native and editable** by design.
 
+### 50+ Modern & Heritage Visual Themes
+
+The system includes an expansive library of meticulously designed presentation themes:
+- **Global & Modern**: Blueprint (with technical Mermaid rendering), Neobrutalism, Dark Academia, Glassmorphism, Swiss Style, Y2K, and more.
+- **Indian Heritage Art**: Future-ready scaffolding for traditional folk arts like Madhubani, Kalamkari, Warli, and Pichwai, integrating cultural geometry and patterns into professional slide layouts.
+
+Themes dynamically override fonts, color palettes, CSS rendering logic, and Mermaid diagram styles. For example, Mermaid diagrams in the Blueprint theme are automatically transformed into translucent architectural CAD drawings with monospace typography.
+
 ### Real Tech-Stack Logos
 
 The Technology Stack slide renders **real brand logos** — Python, FastAPI, Docker, Postgres, React, and ~125 more — vendored offline from [Simple Icons](https://simpleicons.org) (CC0 icon data, no network at render time). Anything without a known logo falls back to a clean lettermark tile. Trademarks remain their owners'; logos are used only as nominative identifiers.
@@ -394,7 +402,7 @@ uv tool install ".[all]" --force
 
 | Version | Key additions |
 |---------|---------------|
-| **Unreleased** | **HTML/CSS → PNG visual slides** for PowerPoint (hero cover/section/closing + metrics/icon-grid/timeline/process/comparison) via Playwright/Chromium, with native-shape fallback · **real tech-stack brand logos** (Simple Icons, CC0, vendored offline) with lettermark fallback · auto **"files per module" data-viz chart** in Word + PPT · content-aware **diagram width sizing** · professional content pass (neutral tone, **no decorative emoji**, no diagnostic leaks) · **startup index warm** + bounded-wait degrade (`HYBRID_INDEX_WAIT_S`) so cold-start index builds never hang a tool call · PPT geometry design-gate handles full-bleed image slides · Real Mermaid.js diagram rendering (Playwright + Chromium, dagre layout) the default for Word **and** PowerPoint · diagram generator prunes orphan nodes + dedupes + validates before embedding · DuckDB crash-recovery guard · fixed re-entrant lock deadlock in the workspace cache · async event-loop offloading for scan/quality-gate · `playwright` promoted to a core dependency |
+| **Unreleased** | **50+ Presentation Themes** scaffolding (Global Modern & Indian Heritage) · Blueprint Mermaid CAD styling · Glassmorphism robust CSS rendering · **HTML/CSS → PNG visual slides** for PowerPoint (hero cover/section/closing + metrics/icon-grid/timeline/process/comparison) via Playwright/Chromium, with native-shape fallback · **real tech-stack brand logos** (Simple Icons, CC0, vendored offline) with lettermark fallback · auto **"files per module" data-viz chart** in Word + PPT · content-aware **diagram width sizing** · professional content pass (neutral tone, **no decorative emoji**, no diagnostic leaks) · **startup index warm** + bounded-wait degrade (`HYBRID_INDEX_WAIT_S`) so cold-start index builds never hang a tool call · PPT geometry design-gate handles full-bleed image slides · Real Mermaid.js diagram rendering (Playwright + Chromium, dagre layout) the default for Word **and** PowerPoint · diagram generator prunes orphan nodes + dedupes + validates before embedding · DuckDB crash-recovery guard · fixed re-entrant lock deadlock in the workspace cache · async event-loop offloading for scan/quality-gate · `playwright` promoted to a core dependency |
 | **2.1.0** | xxhash content-based cache · Tarjan SCC cycle detection · PageRank `top_symbols` · auto-generated call hierarchy + cycle diagrams · tree-sitter language pack (40+ languages) · 5-layer hybrid search · Tantivy BM25 · USearch HNSW · live file-watcher · `search_health` |
 | **2.0.0** | Adaptive doc_type/audience · 9 PPT templates · RAPTOR · HyDE · 7-language AST · multi-agent pipeline |
 

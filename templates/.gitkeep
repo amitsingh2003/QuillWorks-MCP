@@ -1,0 +1,2 @@
+# Place your .dotx Word template files here.
+# The template path can be passed to create_word_document() via template_path.

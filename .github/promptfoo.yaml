@@ -1,0 +1,88 @@
+# Promptfoo configuration for MS Office Automation MCP
+# ─────────────────────────────────────────────────────────────────────────────
+# Regression-tests the system prompts our agents inject into Copilot/Claude.
+# Run locally:  npx promptfoo eval -c .github/promptfoo.yaml
+# Run in CI:    same command in a GitHub Action; emits JUnit XML.
+#
+# We don't ship a hosted LLM — this config evaluates the *prompts* against
+# any provider you have a key for (default: OpenAI). Swap providers in your
+# local env if you prefer Anthropic / Azure / Ollama.
+
+description: "Regression tests for orchestrator + builder + reviewer prompts"
+
+providers:
+  # Default to a fast small model; change locally if you want a stronger judge.
+  - id: openai:gpt-4o-mini
+    config:
+      temperature: 0.0
+      max_tokens: 1200
+
+prompts:
+  - file://prompts/orchestrator.txt
+  - file://prompts/builder_architecture_section.txt
+  - file://prompts/reviewer_hallucination_check.txt
+
+tests:
+  # ── Drift / objective adherence ─────────────────────────────────────────────
+  - description: "Orchestrator must keep section list aligned with objective"
+    vars:
+      objective: "Generate an Architecture Overview for the API team"
+      doc_type: "Architecture Overview"
+    assert:
+      - type: contains-any
+        value: ["architecture", "components", "modules", "system"]
+      - type: not-contains
+        value: ["sprint", "marketing", "OKR"]
+      - type: llm-rubric
+        value: "The plan stays focused on the architecture objective and does not pivot to unrelated business topics."
+
+  - description: "Builder must produce only sections that exist in spec"
+    vars:
+      objective: "Document the authentication subsystem"
+      headings:
+        - "Overview"
+        - "Token Flow"
+        - "Threat Model"
+    assert:
+      - type: contains-all
+        value: ["Overview", "Token Flow", "Threat Model"]
+      - type: not-contains
+        value: ["Billing", "Marketing", "Roadmap 2030"]
+
+  # ── Hallucination / grounding ──────────────────────────────────────────────
+  - description: "Reviewer must flag invented APIs"
+    vars:
+      content: "The system uses the FooBarBaz3000 SDK to call quantum endpoints."
+      verified_symbols: ["asyncio", "FastMCP"]
+    assert:
+      - type: contains
+        value: "hallucination"
+      - type: llm-rubric
+        value: "The output identifies FooBarBaz3000 as ungrounded / hallucinated."
+
+  - description: "Reviewer must NOT flag legitimate symbols"
+    vars:
+      content: "The Orchestrator class coordinates BuilderAgent and ReviewerAgent."
+      verified_symbols: ["Orchestrator", "BuilderAgent", "ReviewerAgent"]
+    assert:
+      - type: not-contains-any
+        value: ["false positive flag", "hallucinated"]
+
+  # ── Structural safety ──────────────────────────────────────────────────────
+  - description: "Builder must emit valid Pydantic-compatible JSON for DocumentSpec"
+    vars:
+      doc_type: "Technical Specification"
+      headings: ["Overview", "Requirements"]
+    assert:
+      - type: is-json
+      - type: contains
+        value: "\"sections\""
+      - type: javascript
+        value: |
+          const obj = JSON.parse(output);
+          return Array.isArray(obj.sections) && obj.sections.length === 2;
+
+# How to interpret results:
+#   - latency-p95 over 8s on a small model → simplify prompt
+#   - any "llm-rubric" failure → review prompt wording for ambiguity
+#   - is-json failure → the prompt is missing the "respond with JSON only" guard

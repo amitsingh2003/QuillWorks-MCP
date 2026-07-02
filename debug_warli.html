@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1280px;height:720px;overflow:hidden;font-family:'Segoe UI', 'Segoe UI', 'Helvetica Neue', Roboto, Arial, sans-serif;
+  -webkit-font-smoothing:antialiased}
+.slide{position:relative;width:1280px;height:720px;overflow:hidden}
+
+.slide { background: #4A2C0A; border: 20px solid #F5F5DC; overflow: hidden; }
+.slide::before { content: '▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼'; position: absolute; top: -10px; left: 0; right: 0; color: #F5F5DC; font-size: 24px; letter-spacing: 5px; text-align: center; }
+.slide::after { content: '▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲'; position: absolute; bottom: -10px; left: 0; right: 0; color: #F5F5DC; font-size: 24px; letter-spacing: 5px; text-align: center; }
+.wrap { position: absolute; left: 100px; right: 100px; top: 50%; transform: translateY(-50%); text-align: center; border: 2px solid #F5F5DC; padding: 60px; }
+.title { font-size: 70px; font-weight: 700; color: #F5F5DC; font-family: 'Segoe UI', sans-serif; text-transform: uppercase; letter-spacing: 2px; }
+.kicker { font-size: 20px; font-weight: 400; color: #F5F5DC; letter-spacing: 8px; margin-bottom: 30px; text-transform: uppercase; }
+.sub { font-size: 24px; font-weight: 300; color: rgba(245, 245, 220, 0.8); margin-top: 30px; }
+.rule { width: 100px; height: 4px; background: #F5F5DC; margin: 40px auto; }
+.meta { position: absolute; right: 100px; bottom: 40px; font-size: 16px; color: #F5F5DC; z-index: 10; }
+
+</style></head><body><div class="slide">
+    <div class="wrap">
+        <div class="title">Test Title</div>
+    </div>
+</div></body></html>

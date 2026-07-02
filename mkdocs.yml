@@ -1,0 +1,68 @@
+site_name: MS Office Automation MCP Server
+site_description: >
+  Generate professional Word, PowerPoint, and Excel documents from natural language
+  via the Model Context Protocol. 100% local — zero cloud calls during generation.
+repo_url: https://github.com/your-org/ms-office-automation-mcp
+repo_name: ms-office-automation-mcp
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.tabs.link
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+  - attr_list
+  - md_in_html
+
+nav:
+  - Home: index.md
+  - Quick Start: quickstart.md
+  - Security:
+      - Threat Model: THREAT_MODEL.md
+      - Data Residency: DATA_RESIDENCY.md
+      - Enterprise Procurement: ENTERPRISE_PROCUREMENT.md
+  - Architecture Decisions:
+      - ADR 001 — COM Automation: adr/001-com-automation-over-python-docx.md
+      - ADR 002 — stdio MCP Transport: adr/002-stdio-mcp-transport.md
+      - ADR 003 — Hybrid RAG Strategy: adr/003-hybrid-rag-strategy.md
+      - ADR 004 — Local-First Architecture: adr/004-local-first-zero-cloud.md
+  - Tool Reference: tool-reference.md
+  - API Reference: api-reference.md
+  - Changelog: ../CHANGELOG.md
+
+plugins:
+  - search

@@ -1,0 +1,63 @@
+name: Promptfoo regression
+
+# Runs promptfoo against .github/promptfoo.yaml on every PR that touches
+# the prompt files, agent code, or this workflow itself. The job is
+# *optional* — if no OPENAI_API_KEY secret is configured the eval step is
+# skipped (we still validate the YAML config parses).
+
+on:
+  pull_request:
+    paths:
+      - "prompts/**"
+      - ".github/promptfoo.yaml"
+      - ".github/workflows/promptfoo.yml"
+      - "agents/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  promptfoo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install promptfoo
+        run: npm install -g promptfoo@latest
+
+      - name: Validate config parses
+        run: |
+          npx promptfoo validate -c .github/promptfoo.yaml || \
+            echo "::warning::promptfoo validate not available in this CLI version; continuing."
+
+      - name: Run promptfoo eval
+        if: ${{ env.OPENAI_API_KEY != '' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          npx promptfoo eval \
+            -c .github/promptfoo.yaml \
+            --output promptfoo-results.json \
+            --no-progress-bar
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: promptfoo-results
+          path: promptfoo-results.json
+          if-no-files-found: ignore
+
+      - name: Comment on PR (failures only)
+        if: failure() && env.OPENAI_API_KEY != ''
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          echo "::warning::Promptfoo regression detected — check the uploaded artifact."
