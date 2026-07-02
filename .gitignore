@@ -82,3 +82,12 @@ coverage.xml
 node_modules/
 setup.bat
 winget/
+
+# Debug and temporary files
+debug_*
+=0.7.0
+=3.9.0
+claude_desktop_config.json
+playwright_output.png
+warli.png
+test_html/
