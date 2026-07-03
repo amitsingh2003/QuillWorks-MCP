@@ -420,6 +420,3 @@ See [CHANGELOG.md](CHANGELOG.md) for full history.
 </p>
 
 <p align="center"><sub>Windows · Microsoft Office · Zero cloud dependencies · MIT License</sub></p>
-# QuillWorks-MCP
-#   Q u i l l W o r k s - M C P  
- 
